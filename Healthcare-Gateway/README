@@ -1,0 +1,267 @@
+# Telehealth Consultation Payment System
+
+A decentralized payment platform for secure telemedicine transactions built on the Stacks blockchain using Clarity smart contracts.
+
+##  Overview
+
+This smart contract provides a comprehensive escrow-based payment system for telehealth consultations, featuring automated payment processing, provider verification, patient ratings, and dispute resolution mechanisms.
+
+### Key Features
+
+- **Escrow Payments** - Secure payment holding until consultation completion
+- **Provider Verification** - Healthcare provider registration and licensing
+- **Patient Ratings** - Quality feedback system with average rating calculations
+- **Dispute Resolution** - Emergency refund capabilities
+- **Multi-specialty Support** - Accommodates various medical specialties
+- **Automated Fee Distribution** - Platform commission and provider payment splitting
+- **Consultation Scheduling** - Time-based booking with expiry mechanisms
+
+##  Getting Started
+### Prerequisites
+
+- Stacks blockchain node or testnet access
+- Clarity CLI for testing and deployment
+- STX tokens for transaction fees and payments
+
+### Deployment
+
+1. Deploy the contract to the Stacks blockchain
+2. The deploying address becomes the system administrator
+3. Configure platform fee rates (default: 5%)
+
+##  Core Functionality
+### Healthcare Provider Registration
+
+Providers must register with their professional credentials:
+
+```clarity
+(register-healthcare-provider 
+  "Dr. John Smith" 
+  "Cardiology" 
+  "MD123456" 
+  u50000000) ;; 50 STX consultation fee
+```
+
+**Required Information:**
+- Full name (max 60 characters)
+- Medical specialty (max 40 characters)
+- Professional license ID (max 25 characters)
+- Consultation fee in microSTX
+
+### Patient Account Creation
+
+Patients can create accounts to track consultation history:
+
+```clarity
+(create-patient-account "Jane Doe")
+```
+
+### Consultation Booking
+
+Patients can schedule consultations with registered providers:
+
+```clarity
+(schedule-consultation-session 
+  SP1ABC...PROVIDER 
+  u144000) ;; Block height for consultation
+```
+
+**Process:**
+1. Payment is escrowed automatically
+2. Consultation session is created with "pending" status
+3. Patient and provider records are updated
+
+### Consultation Completion
+
+Providers confirm consultation completion:
+
+```clarity
+(confirm-consultation-completion 
+  u1 
+  (some "Patient responded well to treatment recommendations"))
+```
+
+### Payment Settlement
+
+Patients trigger payment release after consultation:
+
+```clarity
+(process-payment-settlement u1)
+```
+
+**Payment Distribution:**
+- Provider receives: Payment - Platform Fee
+- Platform receives: Configurable commission (default 5%)
+
+### Quality Ratings
+
+Patients can rate providers (1-5 scale):
+
+```clarity
+(submit-provider-rating u1 u5) ;; 5-star rating
+```
+
+##  Administrative Functions
+### Fee Rate Management
+
+System administrator can adjust platform fees:
+
+```clarity
+(adjust-platform-fee-rate u7) ;; Set to 7%
+```
+
+**Constraints:**
+- Maximum fee rate: 20%
+- Only system administrator can modify
+
+### Emergency Operations
+
+Administrator can issue emergency refunds:
+
+```clarity
+(execute-emergency-refund u1)
+```
+
+##  Data Structures
+### Provider Profile
+```clarity
+{
+  full-name: (string-ascii 60),
+  medical-specialty: (string-ascii 40),
+  professional-license-id: (string-ascii 25),
+  consultation-fee-amount: uint,
+  completed-consultation-count: uint,
+  provider-average-rating: uint,
+  account-status-active: bool,
+  registration-block-height: uint
+}
+```
+
+### Consultation Record
+```clarity
+{
+  requesting-patient: principal,
+  assigned-medical-provider: principal,
+  consultation-payment-amount: uint,
+  session-current-status: (string-ascii 30),
+  scheduled-consultation-block: uint,
+  payment-processing-status: (string-ascii 35),
+  provider-quality-rating: (optional uint),
+  session-completion-notes: (optional (string-ascii 250)),
+  session-creation-block: uint
+}
+```
+
+##  Query Functions
+### Provider Information
+```clarity
+(get-medical-provider-profile SP1ABC...PROVIDER)
+(get-provider-performance-metrics SP1ABC...PROVIDER)
+(get-provider-total-earnings SP1ABC...PROVIDER)
+```
+
+### Patient Information
+```clarity
+(get-patient-account-details SP1DEF...PATIENT)
+(get-patient-activity-summary SP1DEF...PATIENT)
+(get-patient-consultation-history SP1DEF...PATIENT)
+```
+
+### Consultation Details
+```clarity
+(get-consultation-details u1)
+(get-escrowed-amount u1)
+```
+
+### System Metrics
+```clarity
+(get-consultation-session-count)
+(get-current-fee-rate)
+(get-total-platform-earnings)
+```
+
+##  Consultation Lifecycle
+
+1. **Registration**: Provider registers with credentials
+2. **Booking**: Patient schedules consultation and pays into escrow
+3. **Consultation**: Provider conducts session at scheduled time
+4. **Completion**: Provider marks consultation as completed
+5. **Settlement**: Patient releases payment from escrow
+6. **Rating**: Patient submits quality rating (optional)
+
+##  Security Features
+
+### Access Control
+- Function-level permissions
+- Provider/patient identity verification
+- Administrator-only operations
+
+### Payment Security
+- Escrow-based transactions
+- Automatic refund mechanisms
+- Emergency intervention capabilities
+
+### Data Validation
+- Input parameter validation
+- Business logic constraints
+- State consistency checks
+
+##  Error Handling
+The contract includes comprehensive error codes:
+
+- `u100`: Unauthorized access
+- `u101`: Resource not found
+- `u102`: Invalid payment amount
+- `u103`: Consultation not pending
+- `u104`: Consultation not completed
+- `u105`: Payment already processed
+- `u106`: Insufficient escrow balance
+- `u107`: Provider not registered
+- `u108`: Patient record not found
+- `u109`: Invalid rating value
+- `u110`: Provider account inactive
+- `u111`: Consultation expired
+- `u112`: Rating already submitted
+- `u113`: Invalid input data
+
+##  Constants
+### System Configuration
+- **Default Platform Fee**: 5%
+- **Maximum Platform Fee**: 20%
+- **Rating Range**: 1-5 stars
+- **Consultation Expiry**: 1,440 blocks (~24 hours)
+- **Payment History Limit**: 50 consultations per patient
+
+##  Analytics
+### Provider Metrics
+- Total earnings
+- Consultation count
+- Average rating
+- Account status
+
+### Patient Metrics
+- Total sessions
+- Total amount spent
+- Recent consultation history
+
+### Platform Metrics
+- Total consultations
+- Platform revenue
+- Current fee rate
+
+##  Important Notes
+
+### Time-based Operations
+- Consultations must be scheduled for future blocks
+- Automatic expiry after 24 hours
+- Block height used for scheduling
+
+### Payment Considerations
+- All amounts in microSTX (1 STX = 1,000,000 microSTX)
+- Escrow automatically holds payments
+- Platform fee deducted from provider earnings
+
+### Account Management
+- Providers can toggle account status
+- Patients automatically registered on first consultation
+- Administrator controls emergency functions
